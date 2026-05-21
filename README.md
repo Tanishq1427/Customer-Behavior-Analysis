@@ -214,6 +214,28 @@ The analysis helped identify:
 - Business growth strategies
 
 ---
+## Dashboard Preview
+
+### Interactive Dashboard
+
+![Dashboard](images/kpi.png)
+![Dashboard](images/section1-heatmap.png)
+![Dashboard](images/section1-revenue&sales.png)
+![Dashboard](images/section2-customer behavior.png)
+![Dashboard](images/section3-demographic analysis.png)
+![Dashboard](images/section4-payment method.png)
+![Dashboard](images/section5-key business insight.png)
+
+### Jupyter Notebook Analysis
+
+![Notebook](images/jupitar-notebook-heatmap.png)
+![Notebook](images/jupitar-notebook-piechart.png)
+
+### SQL Analysis
+
+![SQL](images/sqltab.png)
+
+---
 
 #  Future Improvements
 
