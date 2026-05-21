@@ -1,0 +1,7 @@
+Pandas
+Numpy
+Matplotlib
+Seaborn
+Jupyter
+MySQL
+Ai tools

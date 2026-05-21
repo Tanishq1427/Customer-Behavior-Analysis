@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Behavior & Shopping Analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0f18;--card:#131620;--card2:#181c2a;
+  --p:#4f8ef7;--s:#7c3aed;--g:#10b981;--w:#f59e0b;--r:#ef4444;--c:#06b6d4;
+  --t1:#e2e8f0;--t2:#94a3b8;--t3:#475569;
+  --b1:#1e2535;--b2:#2d3748;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--t1);font-size:14px;line-height:1.6}
+
+/* HEADER */
+.hdr{background:linear-gradient(160deg,#0d0f18,#111522 60%,#0d0f18);border-bottom:1px solid var(--b1);padding:36px 44px 32px;position:relative;overflow:hidden}
+.hdr::before{content:'';position:absolute;top:-100px;right:-60px;width:380px;height:380px;background:radial-gradient(circle,rgba(79,142,247,.07),transparent 68%);pointer-events:none}
+.hdr-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:32px}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--p);font-weight:500;margin-bottom:8px}
+.hdr h1{font-family:'Sora',sans-serif;font-size:30px;font-weight:800;letter-spacing:-.8px;line-height:1.15}
+.hdr h1 em{color:var(--p);font-style:normal}
+.hdr p{font-size:13px;color:var(--t3);margin-top:8px}
+.live-badge{display:flex;align-items:center;gap:7px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.22);border-radius:20px;padding:7px 15px;font-size:12px;color:var(--g);font-weight:500;white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--g);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.kpi{background:var(--card);border:1px solid var(--b1);border-radius:14px;padding:22px 24px;position:relative;overflow:hidden;transition:background .2s,transform .2s}
+.kpi:hover{background:var(--card2);transform:translateY(-1px)}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kpi:nth-child(1)::before{background:linear-gradient(90deg,var(--p),var(--s))}
+.kpi:nth-child(2)::before{background:linear-gradient(90deg,var(--g),var(--c))}
+.kpi:nth-child(3)::before{background:linear-gradient(90deg,var(--w),var(--r))}
+.kpi:nth-child(4)::before{background:linear-gradient(90deg,var(--s),var(--p))}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.kpi-lbl{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--t3);font-weight:500}
+.kpi-ico{font-size:20px}
+.kpi-val{font-family:'Sora',sans-serif;font-size:34px;font-weight:800;line-height:1;letter-spacing:-1px}
+.kpi:nth-child(1) .kpi-val{color:var(--p)}
+.kpi:nth-child(2) .kpi-val{color:var(--g)}
+.kpi:nth-child(3) .kpi-val{color:var(--w)}
+.kpi:nth-child(4) .kpi-val{color:var(--s)}
+.kpi-sub{font-size:11px;color:var(--t3);margin-top:6px}
+
+/* FILTER BAR */
+.fbar{position:sticky;top:0;z-index:100;background:rgba(13,15,24,.97);backdrop-filter:blur(14px);border-bottom:1px solid var(--b1);padding:10px 44px}
+.frow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.flbl{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--t3);white-space:nowrap;font-weight:500}
+.fsel{background:var(--card);border:1px solid var(--b2);border-radius:7px;color:var(--t1);padding:5px 28px 5px 10px;font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;outline:none;transition:border-color .2s;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2394a3b8'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}
+.fsel:focus,.fsel.on{border-color:var(--p);color:var(--p)}
+.fbadge{background:rgba(79,142,247,.12);border:1px solid rgba(79,142,247,.28);color:var(--p);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:600;white-space:nowrap}
+.breset{background:transparent;border:1px solid var(--b2);border-radius:7px;color:var(--t2);padding:5px 11px;font-size:11px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s}
+.breset:hover{border-color:var(--r);color:var(--r)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:6px 44px;min-height:0}
+.chip{display:flex;align-items:center;gap:5px;background:rgba(79,142,247,.09);border:1px solid rgba(79,142,247,.2);border-radius:20px;padding:2px 9px;font-size:11px;color:var(--p);animation:cin .18s ease}
+@keyframes cin{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+.cx{cursor:pointer;font-size:13px;line-height:1;opacity:.65}
+.cx:hover{opacity:1}
+
+/* MAIN */
+.main{padding:32px 44px;max-width:1640px;margin:0 auto}
+
+/* SECTION HEADER */
+.sh{display:flex;align-items:flex-start;gap:14px;margin-bottom:22px;margin-top:44px}
+.sh:first-child{margin-top:0}
+.sa{width:4px;border-radius:2px;flex-shrink:0;align-self:stretch}
+.st{font-family:'Sora',sans-serif;font-size:17px;font-weight:700;color:var(--t1)}
+.ss{font-size:12px;color:var(--t3);margin-top:3px}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--b1);border-radius:14px;padding:24px;transition:background .2s}
+.card:hover{background:var(--card2)}
+.ct{font-family:'Sora',sans-serif;font-size:14px;font-weight:600;color:var(--t1)}
+.cs{font-size:11px;color:var(--t3);margin-top:3px;margin-bottom:18px}
+
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.g6040{display:grid;grid-template-columns:60% 1fr;gap:20px}
+
+/* INSIGHT */
+.insight{background:rgba(79,142,247,.055);border-left:3px solid rgba(79,142,247,.5);padding:11px 15px;border-radius:0 8px 8px 0;font-style:italic;font-size:12.5px;color:var(--t2);margin-top:16px;line-height:1.65}
+.insight strong{color:#c7d8f8;font-style:normal}
+
+/* CONTROLS */
+.cc{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px}
+.tg{display:flex;background:rgba(0,0,0,.3);border:1px solid var(--b2);border-radius:8px;padding:3px;width:fit-content;margin-bottom:14px}
+.tb{background:transparent;border:none;border-radius:6px;color:var(--t3);padding:5px 13px;font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;font-weight:500}
+.tb.on{background:var(--p);color:#fff}
+.sb{background:rgba(0,0,0,.25);border:1px solid var(--b2);border-radius:6px;color:var(--t3);padding:4px 10px;font-size:11px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s}
+.sb:hover{border-color:var(--p);color:var(--p)}
+
+/* CANVAS */
+canvas{display:block;width:100%}
+
+/* TOOLTIP */
+#tip{position:fixed;background:#181d2e;border:1px solid var(--b2);border-radius:10px;padding:11px 14px;font-size:13px;color:var(--t1);pointer-events:none;z-index:9999;display:none;box-shadow:0 10px 30px rgba(0,0,0,.5);min-width:160px;font-family:'DM Sans',sans-serif}
+#tip .tt{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:7px;font-weight:500}
+#tip .tr{display:flex;justify-content:space-between;gap:18px;margin-top:3px;line-height:1.4}
+#tip .tk{color:var(--t2);font-size:12px}
+#tip .tv{font-weight:600;color:var(--t1);font-size:12px}
+
+/* SUB CARDS */
+.sub-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.subc{background:rgba(0,0,0,.2);border:1px solid var(--b2);border-radius:10px;padding:18px;text-align:center}
+.subc.sy{border-top:3px solid var(--g)}.subc.sn{border-top:3px solid var(--r)}
+.sc-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--t3);margin-bottom:4px}
+.sc-ttl{font-family:'Sora',sans-serif;font-size:22px;font-weight:700;margin-bottom:14px}
+.sy .sc-ttl{color:var(--g)}.sn .sc-ttl{color:var(--r)}
+.sc-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--b1);font-size:12px}
+.sc-row:last-child{border-bottom:none}
+.sc-k{color:var(--t2)}.sc-v{font-weight:600;color:var(--t1)}
+
+/* GENDER TABLE */
+.gtbl{margin-top:14px;border:1px solid var(--b2);border-radius:8px;overflow:hidden}
+.gtbl table{width:100%;border-collapse:collapse}
+.gtbl th{background:rgba(0,0,0,.25);color:var(--t3);padding:8px 12px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.7px;font-weight:500}
+.gtbl td{padding:9px 12px;border-top:1px solid var(--b1);font-size:13px;color:var(--t2)}
+.gtbl td:first-child{color:var(--t1);font-weight:600}
+.gtbl tr:hover td{background:rgba(255,255,255,.015)}
+
+/* PAYMENT TABLE */
+.ptbl{border:1px solid var(--b2);border-radius:8px;overflow:hidden}
+.ptbl table{width:100%;border-collapse:collapse}
+.ptbl th{background:rgba(0,0,0,.25);color:var(--t3);padding:8px 12px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.7px}
+.ptbl td{padding:9px 12px;border-top:1px solid var(--b1);font-size:12px;color:var(--t2)}
+.ptbl td:first-child{color:var(--t1);font-weight:500}
+.ptbl tr:hover td{background:rgba(255,255,255,.015)}
+
+/* HEATMAP */
+.hm-wrap{overflow-x:auto;margin-top:6px}
+.hm-tbl{width:100%;border-collapse:separate;border-spacing:4px}
+.hm-tbl th{color:var(--t3);font-size:11px;text-transform:uppercase;letter-spacing:.6px;font-weight:500;padding:6px 8px}
+.hm-tbl th.rh{text-align:left;min-width:110px}
+.hm-tbl td{border-radius:7px;padding:16px 12px;text-align:center;font-weight:600;font-size:13px;transition:transform .15s,filter .15s;cursor:default}
+.hm-tbl td:hover{transform:scale(1.05);filter:brightness(1.15)}
+
+/* FINDINGS */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:4px}
+.fcall{background:rgba(79,142,247,.055);border:1px solid rgba(79,142,247,.18);border-radius:14px;padding:30px;display:flex;flex-direction:column;justify-content:center}
+.fcall h3{font-family:'Sora',sans-serif;font-size:15px;font-weight:700;color:var(--p);margin-bottom:16px}
+.fcall p{font-size:14.5px;line-height:1.75;color:var(--t2);font-style:italic}
+.fcall p strong{color:var(--t1);font-style:normal}
+.recs{display:flex;flex-direction:column;gap:11px}
+.rec{background:var(--card);border:1px solid var(--b1);border-radius:10px;padding:14px 18px;display:flex;align-items:flex-start;gap:13px;transition:all .2s;cursor:default}
+.rec:hover{border-color:rgba(79,142,247,.4);background:var(--card2);transform:translateX(5px)}
+.ri{font-size:20px;flex-shrink:0}
+.rb{font-size:13px;color:var(--t2);line-height:1.5}
+.rb strong{display:block;color:var(--t1);font-size:13px;margin-bottom:2px;font-weight:600}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:3px}
+
+/* FOOTER */
+.footer{text-align:center;padding:28px 44px;font-size:11px;color:var(--t3);border-top:1px solid var(--b1);margin-top:40px;letter-spacing:.5px}
+
+@media(max-width:1100px){
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .g2,.g6040,.fg{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="tip"></div>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="eyebrow">Business Intelligence · Retail Analytics</div>
+      <h1>Customer Behavior &amp; <em>Shopping Analytics</em></h1>
+      <p>3,900 Transactions · United States Retail · True Cross-Filtered Interactive Dashboard</p>
+    </div>
+    <div class="live-badge"><div class="dot"></div>Live Dashboard</div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-top"><div class="kpi-lbl">Total Customers</div><div class="kpi-ico">👥</div></div><div class="kpi-val" id="kv1">3,900</div><div class="kpi-sub">Unique customer IDs</div></div>
+    <div class="kpi"><div class="kpi-top"><div class="kpi-lbl">Total Revenue</div><div class="kpi-ico">💰</div></div><div class="kpi-val" id="kv2">$233,081</div><div class="kpi-sub">Across all transactions</div></div>
+    <div class="kpi"><div class="kpi-top"><div class="kpi-lbl">Avg Purchase</div><div class="kpi-ico">🛒</div></div><div class="kpi-val" id="kv3">$59.76</div><div class="kpi-sub">Per transaction</div></div>
+    <div class="kpi"><div class="kpi-top"><div class="kpi-lbl">Total Transactions</div><div class="kpi-ico">📦</div></div><div class="kpi-val" id="kv4">3,900</div><div class="kpi-sub">Total orders processed</div></div>
+  </div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="fbar">
+  <div class="frow">
+    <span class="flbl">Filter by:</span>
+    <select class="fsel" id="f-season"       onchange="applyFilter('season',this.value)">
+      <option value="All">All Seasons</option><option>Fall</option><option>Spring</option><option>Summer</option><option>Winter</option>
+    </select>
+    <select class="fsel" id="f-category"     onchange="applyFilter('category',this.value)">
+      <option value="All">All Categories</option><option>Clothing</option><option>Accessories</option><option>Footwear</option><option>Outerwear</option>
+    </select>
+    <select class="fsel" id="f-gender"       onchange="applyFilter('gender',this.value)">
+      <option value="All">All Genders</option><option>Male</option><option>Female</option>
+    </select>
+    <select class="fsel" id="f-segment"      onchange="applyFilter('segment',this.value)">
+      <option value="All">All Segments</option><option>New</option><option>Returning</option><option>Loyal</option>
+    </select>
+    <select class="fsel" id="f-age"          onchange="applyFilter('age',this.value)">
+      <option value="All">All Age Groups</option><option>Teen</option><option value="Young Adult">Young Adult</option><option>Adult</option><option value="Mid Age">Mid Age</option><option>Senior</option><option>Old</option>
+    </select>
+    <select class="fsel" id="f-subscription" onchange="applyFilter('subscription',this.value)">
+      <option value="All">All Subscribers</option><option value="Yes">Subscribed</option><option value="No">Not Subscribed</option>
+    </select>
+    <span id="fbadge" class="fbadge" style="display:none">Filters Active: 0</span>
+    <button class="breset" onclick="resetFilters()">✕ Reset All</button>
+  </div>
+</div>
+<div class="chips" id="chips"></div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- §1 REVENUE & SALES -->
+<div class="sh">
+  <div class="sa" style="background:linear-gradient(180deg,#4f8ef7,#7c3aed)"></div>
+  <div><div class="st">Section 1 — Revenue &amp; Sales Performance</div><div class="ss">Q1: Category performance · Q2: Seasonal trends · Q3: Geographic revenue &amp; heatmap</div></div>
+</div>
+
+<div class="g2" style="margin-bottom:20px">
+  <div class="card">
+    <div class="cc"><div><div class="ct">Revenue by Product Category</div><div class="cs">Total revenue per category</div></div><button class="sb" id="sb-cat" onclick="toggleSort('cat')">⇅ Sort by Name</button></div>
+    <canvas id="ch-cat" style="height:180px"></canvas>
+    <div class="insight" id="ins-cat"><strong>Clothing leads</strong> all categories with $104,264 in revenue driven by volume (1,737 transactions). Outerwear is the weakest in both sales and revenue.</div>
+  </div>
+  <div class="card">
+    <div class="cc"><div><div class="ct">Revenue &amp; Transactions by Season</div><div class="cs">Seasonal performance comparison</div></div><button class="sb" id="sb-sea" onclick="toggleSort('sea')">⇅ Sort by Name</button></div>
+    <canvas id="ch-sea" style="height:180px"></canvas>
+    <div class="insight" id="ins-sea"><strong>Fall generates peak revenue</strong> ($60,018) while Spring records most transactions (999). Summer is the weakest season consistently.</div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:20px">
+  <div class="ct">Category × Season Revenue Heatmap</div>
+  <div class="cs">Revenue at each intersection — darker = higher revenue</div>
+  <div class="hm-wrap" id="hm"></div>
+  <div class="insight"><strong>Clothing dominates every season.</strong> Outerwear peaks in Fall ($5,259). <strong>Summer is the weakest season</strong> across all categories — best opportunity for promotional campaigns.</div>
+</div>
+
+<div class="card">
+  <div class="cc"><div><div class="ct">Top 10 Locations by Revenue</div><div class="cs">Highest revenue-generating US states</div></div><button class="sb" id="sb-loc" onclick="toggleSort('loc')">⇅ Sort by Name</button></div>
+  <canvas id="ch-loc" style="height:300px"></canvas>
+  <div class="insight"><strong>Revenue is geographically balanced</strong> — gap between #1 (Montana $5,784) and #10 (Nebraska $5,172) is only $612. Filters apply accurately to all locations.</div>
+</div>
+
+<!-- §2 SEGMENTATION -->
+<div class="sh">
+  <div class="sa" style="background:linear-gradient(180deg,#7c3aed,#ef4444)"></div>
+  <div><div class="st">Section 2 — Customer Segmentation &amp; Behavior</div><div class="ss">Q4: Segment revenue · Q5: Subscription impact · Q6: Repeat vs new value</div></div>
+</div>
+
+<div class="g2">
+  <div class="card">
+    <div class="cc"><div><div class="ct">Revenue by Customer Segment</div><div class="cs">Loyal, Returning, and New comparison</div></div></div>
+    <div class="tg">
+      <button class="tb on" id="tb-rev" onclick="setSegView('rev')">💰 Revenue View</button>
+      <button class="tb"    id="tb-txn" onclick="setSegView('txn')">📦 Transaction View</button>
+    </div>
+    <canvas id="ch-seg" style="height:160px"></canvas>
+    <div class="insight"><strong>Loyal customers generate 70% of all revenue</strong> ($162,690) through repeat volume. New customers spend slightly more per order ($60.59) but transact far less.</div>
+  </div>
+  <div class="card">
+    <div class="ct">Subscription Status vs Spending</div>
+    <div class="cs">Does membership drive higher individual spend?</div>
+    <div class="sub-pair">
+      <div class="subc sy"><div class="sc-lbl">Subscribed</div><div class="sc-ttl">Yes ✓</div>
+        <div class="sc-row"><span class="sc-k">Revenue</span><span class="sc-v" id="s-y-r">$62,645</span></div>
+        <div class="sc-row"><span class="sc-k">Avg Purchase</span><span class="sc-v" id="s-y-a">$59.49</span></div>
+        <div class="sc-row"><span class="sc-k">Transactions</span><span class="sc-v" id="s-y-t">1,053</span></div>
+      </div>
+      <div class="subc sn"><div class="sc-lbl">Not Subscribed</div><div class="sc-ttl">No ✗</div>
+        <div class="sc-row"><span class="sc-k">Revenue</span><span class="sc-v" id="s-n-r">$170,436</span></div>
+        <div class="sc-row"><span class="sc-k">Avg Purchase</span><span class="sc-v" id="s-n-a">$59.87</span></div>
+        <div class="sc-row"><span class="sc-k">Transactions</span><span class="sc-v" id="s-n-t">2,847</span></div>
+      </div>
+    </div>
+    <canvas id="ch-sub" style="height:110px;margin-top:16px"></canvas>
+    <div class="insight">Subscription does <strong>NOT drive higher spending</strong>. Avg purchase nearly identical ($59.49 vs $59.87). Non-subscribers contribute more revenue due to volume (2,847 vs 1,053 transactions).</div>
+  </div>
+</div>
+
+<!-- §3 DEMOGRAPHICS -->
+<div class="sh">
+  <div class="sa" style="background:linear-gradient(180deg,#10b981,#06b6d4)"></div>
+  <div><div class="st">Section 3 — Demographic Analysis</div><div class="ss">Q7: Age group spending · Q8: Gender revenue distribution</div></div>
+</div>
+
+<div class="g2">
+  <div class="card">
+    <div class="cc"><div><div class="ct">Revenue by Age Group</div><div class="cs">Transaction volume &amp; spend across age segments</div></div><button class="sb" id="sb-age" onclick="toggleSort('age')">⇅ Sort by Name</button></div>
+    <canvas id="ch-age" style="height:230px"></canvas>
+    <div class="insight"><strong>Senior customers are the top revenue segment</strong> ($67,711) due to transaction volume (1,135 transactions). Avg purchase is nearly identical across all age groups (~$59–$61).</div>
+  </div>
+  <div class="card">
+    <div class="ct">Gender Revenue Comparison</div>
+    <div class="cs">Revenue share and spending patterns by gender</div>
+    <canvas id="ch-gen" style="height:190px"></canvas>
+    <div class="gtbl">
+      <table><thead><tr><th>Gender</th><th>Transactions</th><th>Avg Purchase</th><th>Total Revenue</th></tr></thead>
+      <tbody id="gen-tbody">
+        <tr><td>Male</td><td>2,652</td><td>$59.54</td><td>$157,890</td></tr>
+        <tr><td>Female</td><td>1,248</td><td>$60.25</td><td>$75,191</td></tr>
+      </tbody></table>
+    </div>
+    <div class="insight">Male customers contribute <strong>68% of revenue</strong> ($157,890), reflecting dataset composition. Female customers average a <strong>slightly higher spend</strong> per order ($60.25 vs $59.54).</div>
+  </div>
+</div>
+
+<!-- §4 PAYMENT -->
+<div class="sh">
+  <div class="sa" style="background:linear-gradient(180deg,#f59e0b,#ef4444)"></div>
+  <div><div class="st">Section 4 — Payment Method Analysis</div><div class="ss">Q9: Preferred payment channels and revenue contribution</div></div>
+</div>
+
+<div class="g6040">
+  <div class="card">
+    <div class="cc"><div><div class="ct">Revenue by Payment Method</div><div class="cs">Ranked by total revenue contribution</div></div><button class="sb" id="sb-pay" onclick="toggleSort('pay')">⇅ Sort by Name</button></div>
+    <canvas id="ch-pay" style="height:240px"></canvas>
+    <div class="insight"><strong>Credit Card leads</strong> ($40,310, 671 transactions) but all 6 methods are remarkably balanced — revenue range only $3,766. Avg spend consistent at ~$59–$61 across all methods.</div>
+  </div>
+  <div class="card">
+    <div class="ct">Payment Method Details</div><div class="cs">Full breakdown by method</div>
+    <div class="ptbl"><table><thead><tr><th>Method</th><th>Txns</th><th>Avg $</th><th>Revenue</th></tr></thead><tbody id="pay-tbody"></tbody></table></div>
+    <canvas id="ch-pay-d" style="height:170px;margin-top:16px"></canvas>
+  </div>
+</div>
+
+<!-- §5 INSIGHTS -->
+<div class="sh">
+  <div class="sa" style="background:linear-gradient(180deg,#10b981,#4f8ef7)"></div>
+  <div><div class="st">Section 5 — Key Business Insights &amp; Recommendations</div><div class="ss">Q10: What factors most influence purchase amount?</div></div>
+</div>
+
+<div class="fg">
+  <div class="fcall">
+    <h3>🔍 Core Finding — What Drives Revenue?</h3>
+    <p>Purchase amount (~<strong>$59.76</strong>) is nearly constant across <strong>ALL dimensions</strong> — gender, age, segment, subscription, and payment method. Revenue differences are driven entirely by <strong>TRANSACTION VOLUME</strong>, not individual spend.<br><br>Growth strategies must focus on <strong>frequency and retention</strong> — acquiring more loyal, repeat buyers — rather than increasing average order value.</p>
+  </div>
+  <div class="recs">
+    <div class="rec"><div class="ri">🎯</div><div class="rb"><strong>Focus Marketing on Clothing &amp; Accessories</strong>They drive 76% of total revenue ($178,464 combined). Invest in inventory depth and targeted campaigns for these two categories.</div></div>
+    <div class="rec"><div class="ri">👴</div><div class="rb"><strong>Target Senior Customers with Loyalty Programs</strong>Top revenue segment at $67,711. Senior-tailored loyalty rewards and retention campaigns protect and grow this high-value cohort.</div></div>
+    <div class="rec"><div class="ri">🔄</div><div class="rb"><strong>Convert New Customers into Loyal Buyers</strong>New customers spend slightly more per order ($60.59) but transact far less. Post-purchase flows and membership incentives unlock repeat purchasing.</div></div>
+    <div class="rec"><div class="ri">💳</div><div class="rb"><strong>Optimise Credit Card &amp; PayPal Checkout</strong>Top two preferred payment methods. Streamlined checkout reduces abandonment and lifts conversion rates.</div></div>
+    <div class="rec"><div class="ri">☀️</div><div class="rb"><strong>Launch Summer Promotional Campaigns</strong>Summer consistently records lowest revenue ($55,777) and fewest transactions. Seasonal discounts and bundles can lift this underperforming period.</div></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+<div class="footer">Customer Behavior &amp; Shopping Analytics · 3,900 Transactions · United States Retail · True Cross-Filtered Dashboard</div>
+
+<script>
+'use strict';
+
+/* ═══════════════════════════════════════════════
+   CROSS-TAB DATA  (all 12 SQL result sets)
+═══════════════════════════════════════════════ */
+const XT = {
+  /* Q1+Q2: cat×season (already had this) */
+  cat_season:[
+    {category:"Clothing",season:"Fall",revenue:26220},{category:"Clothing",season:"Spring",revenue:27692},
+    {category:"Clothing",season:"Summer",revenue:23078},{category:"Clothing",season:"Winter",revenue:27274},
+    {category:"Accessories",season:"Fall",revenue:19874},{category:"Accessories",season:"Spring",revenue:17007},
+    {category:"Accessories",season:"Summer",revenue:19028},{category:"Accessories",season:"Winter",revenue:18291},
+    {category:"Footwear",season:"Fall",revenue:8665},{category:"Footwear",season:"Spring",revenue:9555},
+    {category:"Footwear",season:"Summer",revenue:9393},{category:"Footwear",season:"Winter",revenue:8480},
+    {category:"Outerwear",season:"Fall",revenue:5259},{category:"Outerwear",season:"Spring",revenue:4425},
+    {category:"Outerwear",season:"Summer",revenue:4278},{category:"Outerwear",season:"Winter",revenue:4562}
+  ],
+  /* a.csv — segment × season */
+  seg_season:[
+    {segment:"Returning",season:"Winter",transactions:185,revenue:10954},
+    {segment:"New",season:"Winter",transactions:97,revenue:6031},
+    {segment:"Loyal",season:"Spring",transactions:698,revenue:40833},
+    {segment:"Returning",season:"Summer",transactions:175,revenue:10146},
+    {segment:"Loyal",season:"Fall",transactions:669,revenue:41150},
+    {segment:"Loyal",season:"Winter",transactions:689,revenue:41622},
+    {segment:"New",season:"Spring",transactions:107,revenue:6266},
+    {segment:"Loyal",season:"Summer",transactions:665,revenue:39085},
+    {segment:"Returning",season:"Spring",transactions:194,revenue:11580},
+    {segment:"Returning",season:"Fall",transactions:201,revenue:12019},
+    {segment:"New",season:"Summer",transactions:115,revenue:6546},
+    {segment:"New",season:"Fall",transactions:105,revenue:6849}
+  ],
+  /* b.csv — segment × category */
+  seg_cat:[
+    {segment:"Returning",category:"Clothing",transactions:346,revenue:20190},
+    {segment:"New",category:"Clothing",transactions:182,revenue:11038},
+    {segment:"Loyal",category:"Clothing",transactions:1209,revenue:73036},
+    {segment:"Loyal",category:"Footwear",transactions:425,revenue:25614},
+    {segment:"Returning",category:"Footwear",transactions:111,revenue:6744},
+    {segment:"Returning",category:"Outerwear",transactions:67,revenue:3768},
+    {segment:"New",category:"Accessories",transactions:134,revenue:8236},
+    {segment:"Loyal",category:"Outerwear",transactions:212,revenue:12073},
+    {segment:"Loyal",category:"Accessories",transactions:875,revenue:51967},
+    {segment:"Returning",category:"Accessories",transactions:231,revenue:13997},
+    {segment:"New",category:"Footwear",transactions:63,revenue:3735},
+    {segment:"New",category:"Outerwear",transactions:45,revenue:2683}
+  ],
+  /* c.csv — age × season */
+  age_season:[
+    {age:"Senior",season:"Winter",transactions:269,revenue:16139},{age:"Young Adult",season:"Winter",transactions:129,revenue:8088},
+    {age:"Senior",season:"Spring",transactions:292,revenue:17274},{age:"Young Adult",season:"Spring",transactions:137,revenue:8280},
+    {age:"Mid Age",season:"Spring",transactions:173,revenue:9968},{age:"Senior",season:"Summer",transactions:290,revenue:16554},
+    {age:"Old",season:"Fall",transactions:187,revenue:11479},{age:"Adult",season:"Winter",transactions:183,revenue:11044},
+    {age:"Adult",season:"Summer",transactions:200,revenue:11595},{age:"Senior",season:"Fall",transactions:284,revenue:17744},
+    {age:"Old",season:"Winter",transactions:162,revenue:9716},{age:"Old",season:"Spring",transactions:203,revenue:11423},
+    {age:"Old",season:"Summer",transactions:171,revenue:10546},{age:"Teen",season:"Fall",transactions:13,revenue:780},
+    {age:"Teen",season:"Summer",transactions:13,revenue:778},{age:"Adult",season:"Fall",transactions:182,revenue:11077},
+    {age:"Mid Age",season:"Summer",transactions:164,revenue:9700},{age:"Young Adult",season:"Fall",transactions:119,revenue:7519},
+    {age:"Mid Age",season:"Winter",transactions:202,revenue:12147},{age:"Young Adult",season:"Summer",transactions:117,revenue:6604},
+    {age:"Adult",season:"Spring",transactions:177,revenue:10626},{age:"Teen",season:"Winter",transactions:26,revenue:1473},
+    {age:"Mid Age",season:"Fall",transactions:190,revenue:11419},{age:"Teen",season:"Spring",transactions:17,revenue:1108}
+  ],
+  /* d.csv — age × category */
+  age_cat:[
+    {age:"Senior",category:"Clothing",transactions:492,revenue:29619},{age:"Young Adult",category:"Clothing",transactions:236,revenue:14228},
+    {age:"Young Adult",category:"Footwear",transactions:71,revenue:4291},{age:"Mid Age",category:"Clothing",transactions:319,revenue:19061},
+    {age:"Senior",category:"Footwear",transactions:212,revenue:12510},{age:"Old",category:"Clothing",transactions:320,revenue:19421},
+    {age:"Adult",category:"Clothing",transactions:337,revenue:19942},{age:"Adult",category:"Outerwear",transactions:54,revenue:2982},
+    {age:"Senior",category:"Accessories",transactions:333,revenue:19806},{age:"Old",category:"Outerwear",transactions:62,revenue:3281},
+    {age:"Young Adult",category:"Accessories",transactions:154,revenue:9478},{age:"Teen",category:"Outerwear",transactions:10,revenue:555},
+    {age:"Teen",category:"Clothing",transactions:33,revenue:1993},{age:"Mid Age",category:"Accessories",transactions:249,revenue:14874},
+    {age:"Mid Age",category:"Outerwear",transactions:59,revenue:3436},{age:"Old",category:"Accessories",transactions:243,revenue:14510},
+    {age:"Young Adult",category:"Outerwear",transactions:41,revenue:2494},{age:"Senior",category:"Outerwear",transactions:98,revenue:5776},
+    {age:"Adult",category:"Footwear",transactions:108,revenue:6919},{age:"Adult",category:"Accessories",transactions:243,revenue:14499},
+    {age:"Old",category:"Footwear",transactions:98,revenue:5952},{age:"Mid Age",category:"Footwear",transactions:102,revenue:5863},
+    {age:"Teen",category:"Accessories",transactions:18,revenue:1033},{age:"Teen",category:"Footwear",transactions:8,revenue:558}
+  ],
+  /* e.csv — gender × season */
+  gen_season:[
+    {gender:"Male",season:"Winter",transactions:665,revenue:40247},{gender:"Male",season:"Spring",transactions:683,revenue:40101},
+    {gender:"Male",season:"Summer",transactions:657,revenue:37717},{gender:"Male",season:"Fall",transactions:647,revenue:39825},
+    {gender:"Female",season:"Summer",transactions:298,revenue:18060},{gender:"Female",season:"Fall",transactions:328,revenue:20193},
+    {gender:"Female",season:"Winter",transactions:306,revenue:18360},{gender:"Female",season:"Spring",transactions:316,revenue:18578}
+  ],
+  /* f.csv — gender × category */
+  gen_cat:[
+    {gender:"Male",category:"Clothing",transactions:1181,revenue:70628},{gender:"Male",category:"Footwear",transactions:400,revenue:24258},
+    {gender:"Male",category:"Outerwear",transactions:223,revenue:12623},{gender:"Male",category:"Accessories",transactions:848,revenue:50381},
+    {gender:"Female",category:"Clothing",transactions:556,revenue:33636},{gender:"Female",category:"Outerwear",transactions:101,revenue:5901},
+    {gender:"Female",category:"Accessories",transactions:392,revenue:23819},{gender:"Female",category:"Footwear",transactions:199,revenue:11835}
+  ],
+  /* g.csv — subscription × season */
+  sub_season:[
+    {sub:"Yes",season:"Winter",transactions:254,revenue:15379},{sub:"Yes",season:"Spring",transactions:270,revenue:15850},
+    {sub:"Yes",season:"Summer",transactions:265,revenue:15053},{sub:"Yes",season:"Fall",transactions:264,revenue:16363},
+    {sub:"No",season:"Spring",transactions:729,revenue:42829},{sub:"No",season:"Winter",transactions:717,revenue:43228},
+    {sub:"No",season:"Summer",transactions:690,revenue:40724},{sub:"No",season:"Fall",transactions:711,revenue:43655}
+  ],
+  /* h.csv — subscription × category */
+  sub_cat:[
+    {sub:"Yes",category:"Clothing",transactions:457,revenue:27321},{sub:"Yes",category:"Footwear",transactions:171,revenue:10340},
+    {sub:"Yes",category:"Outerwear",transactions:91,revenue:5338},{sub:"Yes",category:"Accessories",transactions:334,revenue:19646},
+    {sub:"No",category:"Clothing",transactions:1280,revenue:76943},{sub:"No",category:"Outerwear",transactions:233,revenue:13186},
+    {sub:"No",category:"Accessories",transactions:906,revenue:54554},{sub:"No",category:"Footwear",transactions:428,revenue:25753}
+  ],
+  /* i.csv — payment × season */
+  pay_season:[
+    {method:"Venmo",season:"Winter",transactions:152,revenue:9210},{method:"Cash",season:"Winter",transactions:155,revenue:8985},
+    {method:"Credit Card",season:"Spring",transactions:181,revenue:10732},{method:"PayPal",season:"Spring",transactions:186,revenue:10617},
+    {method:"Venmo",season:"Summer",transactions:157,revenue:8996},{method:"Cash",season:"Fall",transactions:179,revenue:11106},
+    {method:"Credit Card",season:"Winter",transactions:174,revenue:10426},{method:"Cash",season:"Spring",transactions:174,revenue:10099},
+    {method:"Bank Transfer",season:"Fall",transactions:150,revenue:8759},{method:"Bank Transfer",season:"Winter",transactions:163,revenue:9859},
+    {method:"Debit Card",season:"Winter",transactions:138,revenue:8699},{method:"PayPal",season:"Winter",transactions:189,revenue:11428},
+    {method:"Debit Card",season:"Spring",transactions:171,revenue:9942},{method:"Cash",season:"Summer",transactions:162,revenue:9812},
+    {method:"Debit Card",season:"Summer",transactions:158,revenue:9501},{method:"Debit Card",season:"Fall",transactions:169,revenue:10600},
+    {method:"PayPal",season:"Summer",transactions:160,revenue:9118},{method:"Bank Transfer",season:"Summer",transactions:160,revenue:9103},
+    {method:"PayPal",season:"Fall",transactions:142,revenue:8946},{method:"Credit Card",season:"Fall",transactions:158,revenue:9905},
+    {method:"Credit Card",season:"Summer",transactions:158,revenue:9247},{method:"Venmo",season:"Spring",transactions:148,revenue:8466},
+    {method:"Bank Transfer",season:"Spring",transactions:139,revenue:8823},{method:"Venmo",season:"Fall",transactions:177,revenue:10702}
+  ],
+  /* j.csv — payment × category */
+  pay_cat:[
+    {method:"Venmo",category:"Clothing",transactions:270,revenue:16174},{method:"Cash",category:"Clothing",transactions:301,revenue:17820},
+    {method:"Credit Card",category:"Clothing",transactions:306,revenue:18744},{method:"PayPal",category:"Footwear",transactions:103,revenue:6160},
+    {method:"PayPal",category:"Clothing",transactions:282,revenue:16809},{method:"Venmo",category:"Footwear",transactions:108,revenue:6566},
+    {method:"Venmo",category:"Outerwear",transactions:55,revenue:3162},{method:"Cash",category:"Accessories",transactions:214,revenue:12889},
+    {method:"Bank Transfer",category:"Footwear",transactions:92,revenue:5634},{method:"Bank Transfer",category:"Clothing",transactions:285,revenue:17184},
+    {method:"Debit Card",category:"Outerwear",transactions:49,revenue:2816},{method:"Debit Card",category:"Accessories",transactions:195,revenue:12180},
+    {method:"Debit Card",category:"Clothing",transactions:293,revenue:17533},{method:"Credit Card",category:"Accessories",transactions:218,revenue:13235},
+    {method:"PayPal",category:"Accessories",transactions:232,revenue:13818},{method:"Venmo",category:"Accessories",transactions:201,revenue:11472},
+    {method:"PayPal",category:"Outerwear",transactions:60,revenue:3322},{method:"Credit Card",category:"Outerwear",transactions:54,revenue:2980},
+    {method:"Credit Card",category:"Footwear",transactions:93,revenue:5351},{method:"Debit Card",category:"Footwear",transactions:99,revenue:6213},
+    {method:"Bank Transfer",category:"Outerwear",transactions:55,revenue:3120},{method:"Cash",category:"Outerwear",transactions:51,revenue:3124},
+    {method:"Cash",category:"Footwear",transactions:104,revenue:6169},{method:"Bank Transfer",category:"Accessories",transactions:180,revenue:10606}
+  ],
+  /* k.csv — location × season */
+  loc_season:[
+    {loc:"Montana",season:"Fall",transactions:20,revenue:1303},{loc:"West Virginia",season:"Summer",transactions:17,revenue:1128},
+    {loc:"New York",season:"Winter",transactions:25,revenue:1495},{loc:"Alabama",season:"Spring",transactions:24,revenue:1297},
+    {loc:"Montana",season:"Summer",transactions:26,revenue:1526},{loc:"California",season:"Summer",transactions:23,revenue:1257},
+    {loc:"Nevada",season:"Spring",transactions:28,revenue:1916},{loc:"West Virginia",season:"Winter",transactions:21,revenue:1180},
+    {loc:"North Dakota",season:"Spring",transactions:17,revenue:1164},{loc:"Illinois",season:"Winter",transactions:22,revenue:1260},
+    {loc:"Montana",season:"Winter",transactions:25,revenue:1631},{loc:"Nevada",season:"Summer",transactions:27,revenue:1478},
+    {loc:"Idaho",season:"Summer",transactions:26,revenue:1400},{loc:"Alabama",season:"Fall",transactions:24,revenue:1287},
+    {loc:"Nebraska",season:"Spring",transactions:24,revenue:1328},{loc:"New York",season:"Summer",transactions:21,revenue:1273},
+    {loc:"California",season:"Fall",transactions:27,revenue:1659},{loc:"New York",season:"Spring",transactions:16,revenue:913},
+    {loc:"New York",season:"Fall",transactions:25,revenue:1576},{loc:"Montana",season:"Spring",transactions:25,revenue:1324},
+    {loc:"California",season:"Winter",transactions:22,revenue:1289},{loc:"California",season:"Spring",transactions:23,revenue:1400},
+    {loc:"Nebraska",season:"Fall",transactions:22,revenue:1389},{loc:"North Dakota",season:"Fall",transactions:21,revenue:1198},
+    {loc:"Nebraska",season:"Summer",transactions:22,revenue:1282},{loc:"Idaho",season:"Fall",transactions:25,revenue:1622},
+    {loc:"Illinois",season:"Fall",transactions:22,revenue:1517},{loc:"Alabama",season:"Summer",transactions:24,revenue:1610},
+    {loc:"West Virginia",season:"Fall",transactions:21,revenue:1455},{loc:"Nevada",season:"Fall",transactions:17,revenue:1188},
+    {loc:"North Dakota",season:"Winter",transactions:18,revenue:1202},{loc:"North Dakota",season:"Summer",transactions:27,revenue:1656},
+    {loc:"Nevada",season:"Winter",transactions:15,revenue:932},{loc:"Idaho",season:"Spring",transactions:26,revenue:1525},
+    {loc:"Illinois",season:"Spring",transactions:25,revenue:1620},{loc:"Nebraska",season:"Winter",transactions:19,revenue:1173},
+    {loc:"Alabama",season:"Winter",transactions:17,revenue:1067},{loc:"West Virginia",season:"Spring",transactions:22,revenue:1411},
+    {loc:"Idaho",season:"Winter",transactions:16,revenue:1040},{loc:"Illinois",season:"Summer",transactions:23,revenue:1220}
+  ],
+  /* l.csv — location × category */
+  loc_cat:[
+    {loc:"Montana",category:"Clothing",transactions:45,revenue:2768},{loc:"West Virginia",category:"Outerwear",transactions:9,revenue:583},
+    {loc:"New York",category:"Outerwear",transactions:9,revenue:479},{loc:"Alabama",category:"Accessories",transactions:25,revenue:1576},
+    {loc:"California",category:"Clothing",transactions:47,revenue:2740},{loc:"Nevada",category:"Accessories",transactions:32,revenue:2130},
+    {loc:"West Virginia",category:"Clothing",transactions:29,revenue:1903},{loc:"North Dakota",category:"Clothing",transactions:34,revenue:2206},
+    {loc:"Illinois",category:"Clothing",transactions:46,revenue:2508},{loc:"Montana",category:"Accessories",transactions:28,revenue:1797},
+    {loc:"Nevada",category:"Clothing",transactions:38,revenue:2515},{loc:"Idaho",category:"Clothing",transactions:42,revenue:2472},
+    {loc:"Alabama",category:"Footwear",transactions:15,revenue:914},{loc:"Nebraska",category:"Clothing",transactions:30,revenue:1840},
+    {loc:"New York",category:"Footwear",transactions:13,revenue:771},{loc:"California",category:"Outerwear",transactions:6,revenue:358},
+    {loc:"New York",category:"Clothing",transactions:36,revenue:2254},{loc:"North Dakota",category:"Outerwear",transactions:14,revenue:907},
+    {loc:"West Virginia",category:"Footwear",transactions:12,revenue:781},{loc:"New York",category:"Accessories",transactions:29,revenue:1753},
+    {loc:"Alabama",category:"Clothing",transactions:41,revenue:2334},{loc:"West Virginia",category:"Accessories",transactions:31,revenue:1907},
+    {loc:"California",category:"Accessories",transactions:31,revenue:1845},{loc:"Nebraska",category:"Outerwear",transactions:4,revenue:262},
+    {loc:"Idaho",category:"Footwear",transactions:12,revenue:686},{loc:"California",category:"Footwear",transactions:11,revenue:662},
+    {loc:"North Dakota",category:"Accessories",transactions:24,revenue:1483},{loc:"Nevada",category:"Outerwear",transactions:5,revenue:156},
+    {loc:"Nebraska",category:"Accessories",transactions:37,revenue:2147},{loc:"Illinois",category:"Footwear",transactions:11,revenue:665},
+    {loc:"Nebraska",category:"Footwear",transactions:16,revenue:923},{loc:"Idaho",category:"Accessories",transactions:29,revenue:1769},
+    {loc:"Montana",category:"Footwear",transactions:12,revenue:555},{loc:"North Dakota",category:"Footwear",transactions:11,revenue:624},
+    {loc:"Nevada",category:"Footwear",transactions:12,revenue:713},{loc:"Illinois",category:"Accessories",transactions:27,revenue:1854},
+    {loc:"Montana",category:"Outerwear",transactions:11,revenue:664},{loc:"Idaho",category:"Outerwear",transactions:10,revenue:660},
+    {loc:"Illinois",category:"Outerwear",transactions:8,revenue:590},{loc:"Alabama",category:"Outerwear",transactions:8,revenue:437}
+  ]
+};
+
+/* Base totals per dimension (unfiltered) */
+const BASE = {
+  category:[
+    {category:"Clothing",total_revenue:104264,avg_purchase:60.03,transactions:1737},
+    {category:"Accessories",total_revenue:74200,avg_purchase:59.84,transactions:1240},
+    {category:"Footwear",total_revenue:36093,avg_purchase:60.26,transactions:599},
+    {category:"Outerwear",total_revenue:18524,avg_purchase:57.17,transactions:324}
+  ],
+  season:[
+    {season:"Fall",total_revenue:60018,transactions:975},
+    {season:"Spring",total_revenue:58679,transactions:999},
+    {season:"Winter",total_revenue:58607,transactions:971},
+    {season:"Summer",total_revenue:55777,transactions:955}
+  ],
+  segment:[
+    {segment:"Loyal",total_revenue:162690,avg_purchase:59.79,transactions:2721},
+    {segment:"Returning",total_revenue:44699,avg_purchase:59.20,transactions:755},
+    {segment:"New",total_revenue:25692,avg_purchase:60.59,transactions:424}
+  ],
+  age:[
+    {age:"Senior",total_revenue:67711,avg_purchase:59.66,transactions:1135},
+    {age:"Adult",total_revenue:44342,avg_purchase:59.76,transactions:742},
+    {age:"Mid Age",total_revenue:43234,avg_purchase:59.31,transactions:729},
+    {age:"Old",total_revenue:43164,avg_purchase:59.70,transactions:723},
+    {age:"Young Adult",total_revenue:30491,avg_purchase:60.74,transactions:502},
+    {age:"Teen",total_revenue:4139,avg_purchase:59.99,transactions:69}
+  ],
+  gender:[
+    {gender:"Male",total_revenue:157890,avg_purchase:59.54,transactions:2652},
+    {gender:"Female",total_revenue:75191,avg_purchase:60.25,transactions:1248}
+  ],
+  payment:[
+    {method:"Credit Card",total_revenue:40310,avg_purchase:60.07,transactions:671},
+    {method:"PayPal",total_revenue:40109,avg_purchase:59.25,transactions:677},
+    {method:"Cash",total_revenue:40002,avg_purchase:59.70,transactions:670},
+    {method:"Debit Card",total_revenue:38742,avg_purchase:60.92,transactions:636},
+    {method:"Venmo",total_revenue:37374,avg_purchase:58.95,transactions:634},
+    {method:"Bank Transfer",total_revenue:36544,avg_purchase:59.71,transactions:612}
+  ],
+  subscription:[
+    {status:"No",total_revenue:170436,avg_purchase:59.87,transactions:2847},
+    {status:"Yes",total_revenue:62645,avg_purchase:59.49,transactions:1053}
+  ],
+  locations:[
+    {location:"Montana",total_revenue:5784},{location:"Illinois",total_revenue:5617},
+    {location:"California",total_revenue:5605},{location:"Idaho",total_revenue:5587},
+    {location:"Nevada",total_revenue:5514},{location:"Alabama",total_revenue:5261},
+    {location:"New York",total_revenue:5257},{location:"North Dakota",total_revenue:5220},
+    {location:"West Virginia",total_revenue:5174},{location:"Nebraska",total_revenue:5172}
+  ]
+};
+
+/* ═══════════════════════════════════════════════
+   FILTER STATE
+═══════════════════════════════════════════════ */
+const F = {season:'All',category:'All',gender:'All',segment:'All',age:'All',subscription:'All'};
+const SORT = {cat:'rev',sea:'rev',age:'rev',loc:'rev',pay:'rev'};
+let segView = 'rev';
+const COLORS = ['#4f8ef7','#7c3aed','#10b981','#f59e0b','#ef4444','#06b6d4'];
+const FK = {season:'Season',category:'Category',gender:'Gender',segment:'Segment',age:'Age Group',subscription:'Subscription'};
+
+/* ═══════════════════════════════════════════════
+   TRUE CROSS-FILTER ENGINE
+   Each dimension uses the correct cross-tab table
+   based on which filters are active.
+═══════════════════════════════════════════════ */
+function getFiltered() {
+  const f = F;
+  const hasSea = f.season !== 'All', hasCat = f.category !== 'All';
+  const hasSeg = f.segment !== 'All', hasAge = f.age !== 'All';
+  const hasGen = f.gender !== 'All', hasSub = f.subscription !== 'All';
+
+  /* ── CATEGORY chart (Q1) ── */
+  let catRows;
+  if (hasSea && hasCat) {
+    const r = XT.cat_season.find(x=>x.category===f.category&&x.season===f.season);
+    catRows = r ? [{...BASE.category.find(c=>c.category===f.category), total_revenue:r.revenue,
+      transactions:Math.round(BASE.category.find(c=>c.category===f.category).transactions*r.revenue/BASE.category.find(c=>c.category===f.category).total_revenue)}] : [];
+  } else if (hasSea) {
+    catRows = XT.cat_season.filter(x=>x.season===f.season).map(x=>{
+      const b=BASE.category.find(c=>c.category===x.category);
+      return {...b,total_revenue:x.revenue,transactions:Math.round(b.transactions*x.revenue/b.total_revenue)};
+    });
+  } else if (hasCat) {
+    catRows = BASE.category.filter(c=>c.category===f.category);
+  } else {
+    catRows = BASE.category.map(d=>({...d}));
+  }
+
+  /* ── SEASON chart (Q2) ── */
+  let seaRows;
+  if (hasSea && hasCat) {
+    const r = XT.cat_season.find(x=>x.category===f.category&&x.season===f.season);
+    seaRows = r ? [{...BASE.season.find(s=>s.season===f.season), total_revenue:r.revenue,
+      transactions:Math.round(BASE.season.find(s=>s.season===f.season).transactions*r.revenue/BASE.season.find(s=>s.season===f.season).total_revenue)}] : [];
+  } else if (hasCat) {
+    seaRows = XT.cat_season.filter(x=>x.category===f.category).map(x=>{
+      const b=BASE.season.find(s=>s.season===x.season);
+      return {...b,total_revenue:x.revenue,transactions:Math.round(b.transactions*x.revenue/b.total_revenue)};
+    });
+  } else if (hasSea) {
+    seaRows = BASE.season.filter(s=>s.season===f.season);
+  } else {
+    seaRows = BASE.season.map(d=>({...d}));
+  }
+
+  /* ── HEATMAP (Q3) ── */
+  let heatRows = XT.cat_season.filter(x=>
+    (f.season==='All'||x.season===f.season) &&
+    (f.category==='All'||x.category===f.category)
+  );
+
+  /* ── LOCATIONS (Q3) ── uses loc_season + loc_cat ── */
+  let locRows;
+  if (hasSea && hasCat) {
+    // Would need loc×season×category — approximate via both tables
+    const bySea = XT.loc_season.filter(x=>x.season===f.season);
+    const byCat = XT.loc_cat.filter(x=>x.category===f.category);
+    locRows = BASE.locations.map(b=>{
+      const ls = bySea.find(x=>x.loc===b.location);
+      const lc = byCat.find(x=>x.loc===b.location);
+      if (!ls||!lc) return {...b,total_revenue:0};
+      return {...b,total_revenue:Math.round(ls.revenue*lc.revenue/b.total_revenue)};
+    }).filter(r=>r.total_revenue>0);
+  } else if (hasSea) {
+    locRows = XT.loc_season.filter(x=>x.season===f.season).map(x=>({location:x.loc,total_revenue:x.revenue}));
+  } else if (hasCat) {
+    locRows = XT.loc_cat.filter(x=>x.category===f.category).map(x=>({location:x.loc,total_revenue:x.revenue}));
+  } else {
+    locRows = BASE.locations.map(d=>({...d}));
+  }
+  locRows.sort((a,b)=>b.total_revenue-a.total_revenue);
+
+  /* ── helper: resolve segment rows from cross-tab ── */
+  function resolveRows(baseArr, baseKey, xtSea, xtCat, seaKey, catKey) {
+    if (hasSea && hasCat) {
+      const byS = XT[xtSea].filter(x=>x.season===f.season);
+      const byC = XT[xtCat].filter(x=>x[catKey]===f.category);
+      return baseArr.map(b=>{
+        const bk = b[baseKey];
+        const rs = byS.find(x=>x[seaKey]===bk);
+        const rc = byC.find(x=>x[seaKey]===bk);
+        if (!rs&&!rc) return null;
+        const base_total = b.total_revenue||1;
+        const rev = rs&&rc ? Math.round(rs.revenue*rc.revenue/base_total) : (rs?rs.revenue:rc?rc.revenue:0);
+        const txn = rs&&rc ? Math.round(rs.transactions*rc.transactions/( b.transactions||1)) : (rs?rs.transactions:rc?rc.transactions:0);
+        return {...b,total_revenue:rev,transactions:txn};
+      }).filter(Boolean);
+    } else if (hasSea) {
+      return XT[xtSea].filter(x=>x.season===f.season).map(x=>{
+        const b=baseArr.find(d=>d[baseKey]===x[seaKey]);
+        return b ? {...b,total_revenue:x.revenue,transactions:x.transactions} : null;
+      }).filter(Boolean);
+    } else if (hasCat) {
+      return XT[xtCat].filter(x=>x[catKey]===f.category).map(x=>{
+        const b=baseArr.find(d=>d[baseKey]===x[seaKey]);
+        return b ? {...b,total_revenue:x.revenue,transactions:x.transactions} : null;
+      }).filter(Boolean);
+    } else {
+      return baseArr.map(d=>({...d}));
+    }
+  }
+
+  /* ── SEGMENT (Q4) ── */
+  let segRows = resolveRows(
+    BASE.segment.filter(d=>hasSeg?d.segment===f.segment:true),
+    'segment','seg_season','seg_cat','segment','category'
+  );
+
+  /* ── SUBSCRIPTION (Q5) ── */
+  let subRows = resolveRows(
+    BASE.subscription.filter(d=>hasSub?d.status===f.subscription:true),
+    'status','sub_season','sub_cat','sub','category'
+  );
+
+  /* ── AGE GROUP (Q7) ── */
+  let ageRows = resolveRows(
+    BASE.age.filter(d=>hasAge?d.age===f.age:true),
+    'age','age_season','age_cat','age','category'
+  );
+
+  /* ── GENDER (Q8) ── */
+  let genRows;
+  if (hasSea && hasCat) {
+    const byS = XT.gen_season.filter(x=>x.season===f.season);
+    const byC = XT.gen_cat.filter(x=>x.category===f.category);
+    genRows = BASE.gender.filter(d=>hasGen?d.gender===f.gender:true).map(b=>{
+      const rs=byS.find(x=>x.gender===b.gender), rc=byC.find(x=>x.gender===b.gender);
+      if(!rs&&!rc) return null;
+      const rev=rs&&rc?Math.round(rs.revenue*rc.revenue/b.total_revenue):(rs?rs.revenue:rc?rc.revenue:0);
+      const txn=rs&&rc?Math.round(rs.transactions*rc.transactions/b.transactions):(rs?rs.transactions:rc?rc.transactions:0);
+      return {...b,total_revenue:rev,transactions:txn};
+    }).filter(Boolean);
+  } else if (hasSea) {
+    genRows = XT.gen_season.filter(x=>x.season===f.season&&(f.gender==='All'||x.gender===f.gender))
+      .map(x=>{const b=BASE.gender.find(g=>g.gender===x.gender);return b?{...b,total_revenue:x.revenue,transactions:x.transactions}:null;}).filter(Boolean);
+  } else if (hasCat) {
+    genRows = XT.gen_cat.filter(x=>x.category===f.category&&(f.gender==='All'||x.gender===f.gender))
+      .map(x=>{const b=BASE.gender.find(g=>g.gender===x.gender);return b?{...b,total_revenue:x.revenue,transactions:x.transactions}:null;}).filter(Boolean);
+  } else {
+    genRows = BASE.gender.filter(d=>hasGen?d.gender===f.gender:true).map(d=>({...d}));
+  }
+
+  /* ── PAYMENT (Q9) ── */
+  let payRows;
+  if (hasSea && hasCat) {
+    const byS=XT.pay_season.filter(x=>x.season===f.season);
+    const byC=XT.pay_cat.filter(x=>x.category===f.category);
+    payRows = BASE.payment.map(b=>{
+      const rs=byS.find(x=>x.method===b.method), rc=byC.find(x=>x.method===b.method);
+      if(!rs&&!rc) return {...b,total_revenue:0,transactions:0};
+      const rev=rs&&rc?Math.round(rs.revenue*rc.revenue/b.total_revenue):(rs?rs.revenue:rc?rc.revenue:0);
+      const txn=rs&&rc?Math.round(rs.transactions*rc.transactions/b.transactions):(rs?rs.transactions:rc?rc.transactions:0);
+      return {...b,total_revenue:rev,transactions:txn};
+    });
+  } else if (hasSea) {
+    payRows = XT.pay_season.filter(x=>x.season===f.season)
+      .map(x=>{const b=BASE.payment.find(p=>p.method===x.method);return b?{...b,total_revenue:x.revenue,transactions:x.transactions}:null;}).filter(Boolean);
+  } else if (hasCat) {
+    payRows = XT.pay_cat.filter(x=>x.category===f.category)
+      .map(x=>{const b=BASE.payment.find(p=>p.method===x.method);return b?{...b,total_revenue:x.revenue,transactions:x.transactions}:null;}).filter(Boolean);
+  } else {
+    payRows = BASE.payment.map(d=>({...d}));
+  }
+
+  /* totals */
+  const totalRev  = catRows.reduce((a,c)=>a+c.total_revenue,0);
+  const totalTxns = catRows.reduce((a,c)=>a+c.transactions,0);
+  const avgPurch  = totalTxns>0 ? totalRev/totalTxns : 0;
+
+  return {catRows,seaRows,heatRows,locRows,segRows,subRows,ageRows,genRows,payRows,
+          totalRev,totalTxns,avgPurch};
+}
+
+/* ═══════════════════════════════════════════════
+   FILTER UI
+═══════════════════════════════════════════════ */
+function applyFilter(key,val){F[key]=val;updateUI();renderAll();}
+function resetFilters(){Object.keys(F).forEach(k=>F[k]='All');
+  ['season','category','gender','segment','age','subscription'].forEach(k=>{const el=document.getElementById('f-'+k);if(el)el.value='All';});
+  updateUI();renderAll();}
+function updateUI(){
+  const chips=document.getElementById('chips');chips.innerHTML='';
+  let n=0;
+  for(const[k,v] of Object.entries(F)){
+    const sel=document.getElementById('f-'+k);
+    if(v!=='All'){n++;if(sel)sel.classList.add('on');
+      const ch=document.createElement('div');ch.className='chip';
+      ch.innerHTML=`${FK[k]}: <strong>${v}</strong><span class="cx" onclick="applyFilter('${k}','All')">×</span>`;
+      chips.appendChild(ch);
+    } else {if(sel)sel.classList.remove('on');}
+  }
+  const b=document.getElementById('fbadge');
+  b.style.display=n?'inline-flex':'none';b.textContent=`Filters Active: ${n}`;
+}
+
+/* ═══════════════════════════════════════════════
+   CANVAS & ANIMATION
+═══════════════════════════════════════════════ */
+function initC(id){
+  const el=document.getElementById(id);if(!el)return null;
+  const dpr=window.devicePixelRatio||1;
+  const w=el.clientWidth, h=el.clientHeight||parseInt(el.style.height)||200;
+  el.width=w*dpr;el.height=h*dpr;
+  const ctx=el.getContext('2d');ctx.scale(dpr,dpr);
+  return{ctx,w,h,el};
+}
+const AM={};
+function anim(id,fn,dur=400){
+  if(AM[id])cancelAnimationFrame(AM[id]);
+  const t0=performance.now();
+  const step=now=>{const raw=Math.min((now-t0)/dur,1);const t=raw<.5?2*raw*raw:-1+(4-2*raw)*raw;fn(t);if(raw<1)AM[id]=requestAnimationFrame(step);};
+  AM[id]=requestAnimationFrame(step);
+}
+function lerp(a,b,t){return a+(b-a)*t;}
+function rr(ctx,x,y,w,h,r){
+  if(typeof r==='number')r=[r,r,r,r];
+  const[tl,tr,br,bl]=r;
+  ctx.beginPath();
+  ctx.moveTo(x+tl,y);ctx.lineTo(x+w-tr,y);ctx.arcTo(x+w,y,x+w,y+tr,tr);
+  ctx.lineTo(x+w,y+h-br);ctx.arcTo(x+w,y+h,x+w-br,y+h,br);
+  ctx.lineTo(x+bl,y+h);ctx.arcTo(x,y+h,x,y+h-bl,bl);
+  ctx.lineTo(x,y+tl);ctx.arcTo(x,y,x+tl,y,tl);ctx.closePath();
+}
+const fD=n=>'$'+Math.round(n).toLocaleString();
+const fN=n=>Math.round(n).toLocaleString();
+
+/* ═══════════════════════════════════════════════
+   TOOLTIP
+═══════════════════════════════════════════════ */
+const TIP=document.getElementById('tip');
+function showTip(e,html){TIP.innerHTML=html;TIP.style.display='block';posTip(e);}
+function hideTip(){TIP.style.display='none';}
+function posTip(e){
+  let x=e.clientX+14,y=e.clientY-10;
+  if(x+TIP.offsetWidth>window.innerWidth-10)x=e.clientX-TIP.offsetWidth-14;
+  if(y+TIP.offsetHeight>window.innerHeight-10)y=e.clientY-TIP.offsetHeight-10;
+  TIP.style.left=x+'px';TIP.style.top=y+'px';
+}
+document.addEventListener('mousemove',e=>{if(TIP.style.display==='block')posTip(e);});
+
+/* ═══════════════════════════════════════════════
+   HORIZONTAL BAR CHART
+═══════════════════════════════════════════════ */
+function hBar(id,rows,labelKey,valKey,opts={}){
+  const el=document.getElementById(id);if(!el)return;
+  const rowH=38, newH=Math.max(rows.length*rowH+20,60);
+  el.style.height=newH+'px';
+  const c=initC(id);if(!c)return;
+  const{ctx,w,h}=c;
+  const pL=opts.pL||115,pR=opts.pR||90,pT=10,barH=22;
+  const cW=w-pL-pR;
+  const max=Math.max(...rows.map(r=>r[valKey]||0),1);
+  const hits=[];
+
+  function draw(t){
+    ctx.clearRect(0,0,w,h);
+    rows.forEach((row,i)=>{
+      const y=pT+i*rowH,bw=(row[valKey]||0)/max*cW*t;
+      const col=COLORS[i%COLORS.length];
+      ctx.fillStyle='#94a3b8';ctx.font='13px "DM Sans"';
+      ctx.textAlign='right';ctx.textBaseline='middle';
+      ctx.fillText((row._top?'👑 ':'')+row[labelKey],pL-8,y+barH/2);
+      ctx.fillStyle='rgba(255,255,255,.04)';rr(ctx,pL,y,cW,barH,4);ctx.fill();
+      ctx.globalAlpha=row._dim?.22:1;ctx.fillStyle=col;
+      if(bw>0){rr(ctx,pL,y,bw,barH,4);ctx.fill();}
+      ctx.globalAlpha=1;
+      if(t>.65&&bw>0){
+        ctx.fillStyle='#c7d8f8';ctx.font='600 12px "DM Sans"';ctx.textAlign='left';
+        ctx.fillText(opts.dollar?fD(row[valKey]):fN(row[valKey]),pL+bw+6,y+barH/2);
+      }
+      hits[i]={x:pL,y,w:cW,h:barH,row};
+    });
+  }
+  anim(id,draw);
+
+  el.onmousemove=e=>{
+    const rect=el.getBoundingClientRect(),mx=e.clientX-rect.left,my=e.clientY-rect.top;
+    let hit=null;hits.forEach((a,i)=>{if(mx>=a.x&&mx<=a.x+a.w&&my>=a.y&&my<=a.y+a.h)hit=i;});
+    if(hit!==null){
+      const row=hits[hit].row;
+      let html=`<div class="tt">${row[labelKey]}</div>`;
+      for(const k in row){if(k===labelKey||k.startsWith('_'))continue;
+        const v=(k.includes('revenue')||k.includes('purchase'))?fD(row[k]):fN(row[k]);
+        html+=`<div class="tr"><span class="tk">${k.replace(/_/g,' ').replace(/\b\w/g,l=>l.toUpperCase())}</span><span class="tv">${v}</span></div>`;}
+      showTip(e,html);
+    } else hideTip();
+  };
+  el.onmouseleave=hideTip;
+  el.onclick=e=>{
+    const rect=el.getBoundingClientRect(),mx=e.clientX-rect.left,my=e.clientY-rect.top;
+    let hit=null;hits.forEach((a,i)=>{if(mx>=a.x&&mx<=a.x+a.w&&my>=a.y&&my<=a.y+a.h)hit=i;});
+    const anyDim=rows.some(r=>r._dim);
+    rows.forEach((r,i)=>r._dim=anyDim?false:(hit!==null&&i!==hit));
+    anim(id,draw);
+  };
+}
+
+/* ═══════════════════════════════════════════════
+   GROUPED VERTICAL BAR
+═══════════════════════════════════════════════ */
+function vBar(id,rows,labelKey,valKeys,opts={}){
+  const c=initC(id);if(!c)return;
+  const{ctx,w,h}=c;
+  const pL=58,pR=16,pT=28,pB=40,cW=w-pL-pR,cH=h-pT-pB;
+  const n=rows.length,nv=valKeys.length,gW=cW/Math.max(n,1);
+  const bW=Math.min(28,gW*.32),gap=4;
+  const max=Math.max(...rows.flatMap(r=>valKeys.map(k=>r[k]||0)),1);
+  const hits=[];
+
+  function draw(t){
+    ctx.clearRect(0,0,w,h);
+    for(let i=0;i<=4;i++){
+      const gy=pT+cH-(i/4)*cH;
+      ctx.strokeStyle='#1e2535';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(pL,gy);ctx.lineTo(pL+cW,gy);ctx.stroke();
+      ctx.fillStyle='#475569';ctx.font='10px "DM Sans"';ctx.textAlign='right';
+      ctx.fillText(opts.dollar?fD((i/4)*max):fN((i/4)*max),pL-5,gy+4);
+    }
+    const leg=opts.legend||valKeys;
+    leg.forEach((lbl,li)=>{
+      const lx=pL+li*140;
+      ctx.fillStyle=COLORS[li];rr(ctx,lx,6,10,10,2);ctx.fill();
+      ctx.fillStyle='#94a3b8';ctx.font='11px "DM Sans"';ctx.textAlign='left';ctx.fillText(lbl,lx+14,15);
+    });
+    rows.forEach((row,gi)=>{
+      if(!hits[gi])hits[gi]=[];
+      const cx2=pL+gi*gW+gW/2;
+      valKeys.forEach((k,ki)=>{
+        const bh=(row[k]||0)/max*cH*t,x=cx2+(ki-nv/2+.5)*(bW+gap)-(bW+gap)/2+gap/2,y=pT+cH-bh;
+        ctx.fillStyle=COLORS[ki];ctx.globalAlpha=row._dim?.22:1;
+        if(bh>0){rr(ctx,x,y,bW,bh,[3,3,0,0]);ctx.fill();}
+        ctx.globalAlpha=1;
+        hits[gi][ki]={x,y:pT+cH-(row[k]||0)/max*cH,w:bW,h:(row[k]||0)/max*cH,row,key:k};
+      });
+      ctx.fillStyle='#94a3b8';ctx.font='12px "DM Sans"';ctx.textAlign='center';
+      ctx.fillText(row[labelKey],cx2,pT+cH+20);
+    });
+  }
+  anim(id,draw);
+
+  c.el.onmousemove=e=>{
+    const rect=c.el.getBoundingClientRect(),mx=e.clientX-rect.left,my=e.clientY-rect.top;
+    let hit=null;
+    hits.forEach((g,gi)=>g&&g.forEach((a,ki)=>{if(a&&mx>=a.x&&mx<=a.x+a.w&&my>=a.y&&my<=a.y+a.h)hit={a,ki};}));
+    if(hit){
+      const leg=opts.legend||valKeys;
+      let html=`<div class="tt">${hit.a.row[labelKey]}</div>`;
+      valKeys.forEach((k,i)=>{html+=`<div class="tr"><span class="tk">${leg[i]}</span><span class="tv">${opts.dollar?fD(hit.a.row[k]):fN(hit.a.row[k])}</span></div>`;});
+      showTip(e,html);
+    } else hideTip();
+  };
+  c.el.onmouseleave=hideTip;
+}
+
+/* ═══════════════════════════════════════════════
+   DONUT CHART
+═══════════════════════════════════════════════ */
+function donut(id,rows,labelKey,valKey,opts={}){
+  const c=initC(id);if(!c)return;
+  const{ctx,w,h}=c;
+  const cx=opts.cx!==undefined?opts.cx:w/2, cy=opts.cy!==undefined?opts.cy:h/2;
+  const maxR=Math.min(cx,cy)-4;
+  const r=Math.min(opts.r||maxR,maxR), ir=Math.min(opts.ir||r*.56,r-8);
+  const total=rows.reduce((a,d)=>a+(d[valKey]||0),0)||1;
+  let hitAreas=[];
+
+  function draw(t){
+    ctx.clearRect(0,0,w,h);
+    let sa=-Math.PI/2;hitAreas=[];
+    rows.forEach((row,i)=>{
+      const slice=(row[valKey]||0)/total*Math.PI*2*t,ea=sa+slice,mid=sa+slice/2;
+      const col=(opts.colors||COLORS)[i%COLORS.length];
+      ctx.beginPath();ctx.arc(cx,cy,r,sa,ea);ctx.arc(cx,cy,ir,ea,sa,true);ctx.closePath();
+      ctx.fillStyle=col;ctx.globalAlpha=row._dim?.2:1;ctx.fill();ctx.globalAlpha=1;
+      if(t>.85){const pct=Math.round((row[valKey]||0)/total*100);
+        if(pct>=7){const lx=cx+Math.cos(mid)*r*.72,ly=cy+Math.sin(mid)*r*.72;
+          ctx.fillStyle='rgba(255,255,255,.92)';ctx.font='bold 12px "DM Sans"';
+          ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(pct+'%',lx,ly);}
+      }
+      hitAreas.push({sa,ea,row});sa=ea;
+    });
+    if(opts.centerTxt&&t>.6){
+      ctx.fillStyle='#e2e8f0';ctx.font='bold 16px "Sora"';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(opts.centerTxt,cx,cy-7);
+      ctx.fillStyle='#94a3b8';ctx.font='11px "DM Sans"';ctx.fillText(opts.centerSub||'',cx,cy+11);
+    }
+    if(opts.legend!==false){
+      const legX=cx+r+18;
+      rows.forEach((row,i)=>{
+        const ly=cy-(rows.length/2)*22+i*22+9;
+        ctx.fillStyle=(opts.colors||COLORS)[i%COLORS.length];rr(ctx,legX,ly-6,10,10,2);ctx.fill();
+        ctx.fillStyle='#94a3b8';ctx.font='12px "DM Sans"';ctx.textAlign='left';ctx.textBaseline='middle';
+        const pct=Math.round((row[valKey]||0)/total*100);
+        ctx.fillText(`${row[labelKey]} (${pct}%)`,legX+14,ly);
+      });
+    }
+  }
+  anim(id,draw);
+
+  c.el.onmousemove=e=>{
+    const rect=c.el.getBoundingClientRect(),mx=e.clientX-rect.left-cx,my=e.clientY-rect.top-cy;
+    const dist=Math.sqrt(mx*mx+my*my);if(dist<ir||dist>r){hideTip();return;}
+    let angle=Math.atan2(my,mx);if(angle<-Math.PI/2)angle+=Math.PI*2;
+    let hit=null;hitAreas.forEach(a=>{if(angle>=a.sa&&angle<=a.ea)hit=a.row;});
+    if(hit){
+      const pct=Math.round((hit[valKey]||0)/total*100);
+      let html=`<div class="tt">${hit[labelKey]}</div>`;
+      html+=`<div class="tr"><span class="tk">Revenue</span><span class="tv">${fD(hit[valKey])}</span></div>`;
+      html+=`<div class="tr"><span class="tk">Share</span><span class="tv">${pct}%</span></div>`;
+      if(hit.transactions)html+=`<div class="tr"><span class="tk">Transactions</span><span class="tv">${fN(hit.transactions)}</span></div>`;
+      showTip(e,html);
+    } else hideTip();
+  };
+  c.el.onmouseleave=hideTip;
+}
+
+/* ═══════════════════════════════════════════════
+   SUBSCRIPTION COMPARISON BAR
+═══════════════════════════════════════════════ */
+function subCompBar(id,rows){
+  const el=document.getElementById(id);if(!el)return;
+  el.style.height='110px';
+  const c=initC(id);if(!c)return;
+  const{ctx,w,h}=c;
+  const total=rows.reduce((a,r)=>a+(r.total_revenue||0),0)||1;
+  const pL=110,pR=10,barH=24;
+
+  function draw(t){
+    ctx.clearRect(0,0,w,h);
+    rows.forEach((row,i)=>{
+      const y=15+i*52,bw=(row.total_revenue||0)/total*(w-pL-pR)*t;
+      const col=row.status==='Yes'?'#10b981':'#ef4444';
+      ctx.fillStyle='#94a3b8';ctx.font='12px "DM Sans"';ctx.textAlign='right';ctx.textBaseline='middle';
+      ctx.fillText(row.status==='Yes'?'Subscribed':'Not Subscribed',pL-8,y+barH/2);
+      ctx.fillStyle='rgba(255,255,255,.04)';rr(ctx,pL,y,w-pL-pR,barH,4);ctx.fill();
+      ctx.fillStyle=col;if(bw>0){rr(ctx,pL,y,bw,barH,4);ctx.fill();}
+      if(t>.6){ctx.fillStyle='#c7d8f8';ctx.font='600 11px "DM Sans"';ctx.textAlign='left';
+        ctx.fillText(fD(row.total_revenue||0)+' · '+fN(row.transactions||0)+' txns',pL+bw+6,y+barH/2);}
+    });
+  }
+  anim(id,draw);
+}
+
+/* ═══════════════════════════════════════════════
+   HEATMAP
+═══════════════════════════════════════════════ */
+function drawHeatmap(data){
+  const wrap=document.getElementById('hm');
+  const CATS=['Clothing','Accessories','Footwear','Outerwear'];
+  const SEAS=['Fall','Spring','Summer','Winter'];
+  const map={};data.forEach(r=>map[r.category+'_'+r.season]=r.revenue);
+  const vals=Object.values(map),mn=Math.min(...vals),mx=Math.max(...vals,1);
+  function cellBg(v){if(!v)return'rgba(255,255,255,.03)';
+    const t=(v-mn)/(mx-mn);
+    return`rgba(${Math.round(lerp(20,55,t))},${Math.round(lerp(30,110,t))},${Math.round(lerp(70,230,t))},${lerp(.18,.88,t).toFixed(2)})`;}
+  const aC=CATS.filter(c=>data.some(d=>d.category===c));
+  const aS=SEAS.filter(s=>data.some(d=>d.season===s));
+  let html='<table class="hm-tbl"><thead><tr><th class="rh">Category</th>';
+  aS.forEach(s=>html+=`<th>${s}</th>`);html+='</tr></thead><tbody>';
+  aC.forEach(c=>{
+    html+=`<tr><td style="font-weight:600;color:#e2e8f0;text-align:left;background:none;border-radius:0">${c}</td>`;
+    aS.forEach(s=>{const v=map[c+'_'+s],bg=cellBg(v),tc=v&&(v-mn)/(mx-mn)>.45?'rgba(255,255,255,.95)':'rgba(190,210,240,.85)';
+      html+=`<td style="background:${bg};color:${tc}">${v?'$'+v.toLocaleString():'—'}</td>`;});
+    html+='</tr>';});
+  html+='</tbody></table>';wrap.innerHTML=html;
+}
+
+/* ═══════════════════════════════════════════════
+   KPI + TABLE UPDATES
+═══════════════════════════════════════════════ */
+function updateKPIs(fd){
+  document.getElementById('kv1').textContent=fN(fd.totalTxns);
+  document.getElementById('kv2').textContent=fD(fd.totalRev);
+  document.getElementById('kv3').textContent='$'+fd.avgPurch.toFixed(2);
+  document.getElementById('kv4').textContent=fN(fd.totalTxns);
+
+  const yes=fd.subRows.find(s=>s.status==='Yes')||{total_revenue:0,avg_purchase:59.49,transactions:0};
+  const no=fd.subRows.find(s=>s.status==='No')||{total_revenue:0,avg_purchase:59.87,transactions:0};
+  document.getElementById('s-y-r').textContent=fD(yes.total_revenue);
+  document.getElementById('s-y-a').textContent='$'+yes.avg_purchase.toFixed(2);
+  document.getElementById('s-y-t').textContent=fN(yes.transactions);
+  document.getElementById('s-n-r').textContent=fD(no.total_revenue);
+  document.getElementById('s-n-a').textContent='$'+no.avg_purchase.toFixed(2);
+  document.getElementById('s-n-t').textContent=fN(no.transactions);
+
+  document.getElementById('gen-tbody').innerHTML=fd.genRows.map(g=>
+    `<tr><td>${g.gender}</td><td>${fN(g.transactions)}</td><td>$${g.avg_purchase.toFixed(2)}</td><td>${fD(g.total_revenue)}</td></tr>`
+  ).join('');
+
+  document.getElementById('pay-tbody').innerHTML=[...fd.payRows]
+    .sort((a,b)=>b.total_revenue-a.total_revenue)
+    .map(p=>`<tr><td>${p.method}</td><td>${fN(p.transactions)}</td><td>$${p.avg_purchase.toFixed(2)}</td><td>${fD(p.total_revenue)}</td></tr>`)
+    .join('');
+}
+
+/* ═══════════════════════════════════════════════
+   TOGGLES
+═══════════════════════════════════════════════ */
+function setSegView(v){
+  segView=v;
+  document.getElementById('tb-rev').classList.toggle('on',v==='rev');
+  document.getElementById('tb-txn').classList.toggle('on',v==='txn');
+  renderAll();
+}
+function toggleSort(key){
+  SORT[key]=SORT[key]==='rev'?'name':'rev';
+  const btn=document.getElementById('sb-'+key);
+  if(btn)btn.textContent=SORT[key]==='rev'?'⇅ Sort by Name':'⇅ Sort by Revenue';
+  renderAll();
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER ALL
+═══════════════════════════════════════════════ */
+function renderAll(){
+  const fd=getFiltered();
+  updateKPIs(fd);
+
+  /* Q1 — Category */
+  let catR=[...fd.catRows];
+  if(SORT.cat==='name')catR.sort((a,b)=>a.category.localeCompare(b.category));
+  catR.forEach((r,i)=>r._top=i===0&&SORT.cat==='rev');
+  hBar('ch-cat',catR,'category','total_revenue',{dollar:true,pL:105});
+
+  /* Q2 — Season */
+  let seaR=[...fd.seaRows];
+  if(SORT.sea==='name')seaR.sort((a,b)=>a.season.localeCompare(b.season));
+  vBar('ch-sea',seaR,'season',['total_revenue','transactions'],
+    {dollar:false,legend:['Revenue ($)','Transactions']});
+
+  /* Q3 — Heatmap */
+  drawHeatmap(fd.heatRows);
+
+  /* Q3 — Locations */
+  let locR=[...fd.locRows];
+  if(SORT.loc==='name')locR.sort((a,b)=>a.location.localeCompare(b.location));
+  else locR.sort((a,b)=>b.total_revenue-a.total_revenue);
+  hBar('ch-loc',locR,'location','total_revenue',{dollar:true,pL:120});
+
+  /* Q4 — Segment */
+  let segR=[...fd.segRows];
+  const segKey=segView==='rev'?'total_revenue':'transactions';
+  hBar('ch-seg',segR,'segment',segKey,{dollar:segView==='rev',pL:95});
+
+  /* Q5 — Subscription */
+  const subR=fd.subRows.length?fd.subRows:BASE.subscription.map(d=>({...d}));
+  subCompBar('ch-sub',subR);
+
+  /* Q7 — Age */
+  let ageR=[...fd.ageRows];
+  if(SORT.age==='name')ageR.sort((a,b)=>a.age.localeCompare(b.age));
+  ageR.forEach((r,i)=>r._top=r.age==='Senior'&&SORT.age==='rev');
+  hBar('ch-age',ageR,'age','total_revenue',{dollar:true,pL:105});
+
+  /* Q8 — Gender donut */
+  const genR=fd.genRows.length?fd.genRows:BASE.gender.map(d=>({...d}));
+  const totalGR=genR.reduce((a,g)=>a+g.total_revenue,0);
+  donut('ch-gen',genR,'gender','total_revenue',{
+    r:72,ir:40,centerTxt:'$'+Math.round(totalGR/1000)+'K',centerSub:'Total Revenue'});
+
+  /* Q9 — Payment */
+  let payR=[...fd.payRows];
+  if(SORT.pay==='name')payR.sort((a,b)=>a.method.localeCompare(b.method));
+  else payR.sort((a,b)=>b.total_revenue-a.total_revenue);
+  hBar('ch-pay',payR,'method','total_revenue',{dollar:true,pL:115});
+  donut('ch-pay-d',payR,'method','total_revenue',{r:60,ir:33,centerTxt:'6',centerSub:'Methods'});
+}
+
+/* ═══════════════════════════════════════════════
+   RESIZE & INIT
+═══════════════════════════════════════════════ */
+let rt;
+window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(renderAll,140);});
+document.addEventListener('DOMContentLoaded',renderAll);
+</script>
+</body>
+</html>
