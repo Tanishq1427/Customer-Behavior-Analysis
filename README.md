@@ -49,29 +49,26 @@ The main objective of this project is to:
 - VS Code
 - GitHub
 
----
+## Project Structure
 
-#  Project Structure
-
+```text
 Customer-Behavior-Analysis/
 │
 ├── dashboard/
 │   └── customer_shopping_dashboard.html
-│  
-│   
 │
 ├── data/
 │   ├── customer_shopping_behavior.csv
 │   └── cleaned_shopping_data.csv
 │
-│── images/
+├── images/
 │   ├── kpi.png
 │   ├── section1-heatmap.png
 │   ├── section1-revenuesales.png
-│   ├── section2-customer behavior.png
-│   ├── section3-demographic analysis.png
-│   ├── section4-payment method.png
-│   └── section5-key business insight.png
+│   ├── section2-customerbehavior.png
+│   ├── section3-demographicanalysis.png
+│   ├── section4-paymentmethod.png
+│   └── section5-keybusinessinsight.png
 │
 ├── notebook/
 │   └── Customer_Behavior_and_Shopping_Trend_Analysis.ipynb
@@ -81,8 +78,8 @@ Customer-Behavior-Analysis/
 │
 ├── README.md
 └── requirements.txt
+```
 
----
 
 #  Project Workflow
 
