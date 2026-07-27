@@ -218,10 +218,10 @@ The analysis helped identify:
 ![Dashboard](images/kpi.png)
 ![Dashboard](images/section1-heatmap.png)
 ![Dashboard](images/section1-revenue&sales.png)
-![Dashboard](images/section2-customer behavior.png)
-![Dashboard](images/section3-demographic analysis.png)
-![Dashboard](images/section4-payment method.png)
-![Dashboard](images/section5-key business insight.png)
+![Dashboard](images/section2-customer_behavior.png)
+![Dashboard](images/section3-demographic_analysis.png)
+![Dashboard](images/section4-payment_method.png)
+![Dashboard](images/section5-key_business_insight.png)
 
 ### Jupyter Notebook Analysis
 
